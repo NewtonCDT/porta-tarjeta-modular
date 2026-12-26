@@ -49,9 +49,9 @@ part "Funda para mochila" {
   }
   hooks = extrude(hook_plan, 1.4 mm)
   sketch roof_plan on xz(-10 mm) {
-    r0 = polygon([[23.2 mm, 20 mm], [23.2 mm, 18.2 mm], [25 mm, 20 mm], [25 mm, 26.6 mm], [23.6 mm, 28 mm], [23.2 mm, 28 mm]])
-    r1 = polygon([[23.2 mm, 42 mm], [23.2 mm, 40.2 mm], [25 mm, 42 mm], [25 mm, 48.6 mm], [23.6 mm, 50 mm], [23.2 mm, 50 mm]])
-    r2 = polygon([[23.2 mm, 64 mm], [23.2 mm, 62.2 mm], [25 mm, 64 mm], [25 mm, 70.6 mm], [23.6 mm, 72 mm], [23.2 mm, 72 mm]])
+    r0 = polygon([[23 mm, 20 mm], [23.2 mm, 20 mm], [25 mm, 21.2 mm], [25 mm, 26.6 mm], [23.6 mm, 28 mm], [23 mm, 28 mm]])
+    r1 = polygon([[23 mm, 42 mm], [23.2 mm, 42 mm], [25 mm, 43.2 mm], [25 mm, 48.6 mm], [23.6 mm, 50 mm], [23 mm, 50 mm]])
+    r2 = polygon([[23 mm, 64 mm], [23.2 mm, 64 mm], [25 mm, 65.2 mm], [25 mm, 70.6 mm], [23.6 mm, 72 mm], [23 mm, 72 mm]])
     roofs = r0 + r1 + r2
   }
   hook_roofs = extrude(roof_plan, 1.2 mm, down: true)
@@ -63,7 +63,7 @@ part "Funda para mochila" {
   click_b = extrude(click_b_plan, 8 mm, down: true)
 
   // Ventana del pestillo.
-  sketch window_plan on xz(-9.8 mm) { window = rect(3.2 mm, 16 mm, center: [26.6 mm, 80.2 mm]) }
+  sketch window_plan on xz(-9.8 mm) { window = polygon([[25 mm, 72.2 mm], [28.2 mm, 72.2 mm], [28.2 mm, 88.2 mm], [25 mm, 90.6 mm]]) }
   window = cut(window_plan, depth: 4 mm)
   // Tope del pestillo: sujeta las dos posiciones.
   sketch bump_plan on xz(-7 mm) { bump = polygon([[28.3 mm, 34.4 mm], [28.3 mm, 37.6 mm], [27.2 mm, 36.2 mm], [27.2 mm, 35.8 mm]]) }
