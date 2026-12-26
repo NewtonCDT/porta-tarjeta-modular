@@ -1,0 +1,73 @@
+partdown 3
+part "Funda" {
+  material "PETG"
+  color "#232528"
+  made by print(walls: 3, infill: 40, layer: 0.16 mm)
+  or made by print(process: "MJF"), material "PA12"
+
+  param card_w = 54 mm in 53..58 mm "Ancho de la tarjeta"
+  param card_h = 85.6 mm in 84..90 mm "Alto de la tarjeta"
+  param card_t = 1 mm in 0.7..2 mm "Espesor de la tarjeta"
+  param slack = 0.6 mm in 0.4..1 mm "Holgura en espesor"
+  param wall = 1.6 mm in 1.2..2.4 mm "Pared"
+
+  let gap = card_t + slack
+  let depth = 2 * wall + gap
+  let width = card_w + 0.8 mm + 4 mm
+  let base = 2 mm
+  let tall = base + card_h + 4.4 mm
+  let rail_z = tall - 6.2 mm
+
+  // Cuerpo delgado, abierto solo por arriba.
+  sketch body_plan on xz {
+    outline = rect(width, tall, center: [0, tall / 2], corner: 3 mm)
+  }
+  body = extrude(body_plan, depth, down: true)
+  soft_front = fillet(edges(body.front, body.sides), 1.2 mm)
+
+  // Bolsillo para la tarjeta.
+  sketch pocket_plan on xy(tall) {
+    pocket = rect(card_w + 0.8 mm, gap, center: [0, wall + gap / 2])
+  }
+  pocket = cut(pocket_plan, depth: tall - base)
+
+  // why: el resalte deja un paso menor que la tarjeta, que entra a presion y no sale sola.
+  sketch catch_plan on yz(-12 mm) {
+    bump = polygon([[wall - 0.3 mm, base + card_h + 0.4 mm], [wall, base + card_h + 0.4 mm], [wall + slack + 0.3 mm, base + card_h + 1.4 mm], [wall + slack + 0.3 mm, base + card_h + 1.7 mm], [wall, base + card_h + 3.6 mm], [wall - 0.3 mm, base + card_h + 3.6 mm]])
+  }
+  card_catch = extrude(catch_plan, 24 mm)
+
+  // Ranura trasera para empujar la tarjeta con el pulgar.
+  sketch thumb_plan on xz(-(wall + gap / 2)) {
+    thumb = slot(from: [0, 18 mm], to: [0, 44 mm], width: 18 mm)
+  }
+  thumb_slot = cut(thumb_plan, depth: wall + gap)
+
+  // Riel horizontal en cola de milano: el peso cuelga de sus flancos, no del encaje.
+  sketch rail_plan on yz(-13 mm) {
+    dovetail = polygon([[depth - 0.4 mm, rail_z - 4.6 mm], [depth, rail_z - 4.6 mm], [depth + 2 mm, rail_z - 6.2 mm], [depth + 3 mm, rail_z - 6.2 mm], [depth + 3 mm, rail_z + 6.2 mm], [depth + 2 mm, rail_z + 6.2 mm], [depth, rail_z + 4.6 mm], [depth - 0.4 mm, rail_z + 4.6 mm]])
+  }
+  rail = extrude(rail_plan, 26 mm)
+  // Entrada en bisel para que el seguro del accesorio suba al riel.
+  rail_entry = chamfer(edges(rail.back, rail.left + rail.right), 0.9 mm)
+
+  // Muesca donde cae el seguro de cada accesorio.
+  sketch notch_plan on xy(tall) {
+    notch = polygon([[-9.4 mm, depth + 3.2 mm], [-9.4 mm, depth + 3 mm], [-8.5 mm, depth + 2 mm], [-7.5 mm, depth + 2 mm], [-6.6 mm, depth + 3 mm], [-6.6 mm, depth + 3.2 mm]])
+  }
+  notch = cut(notch_plan, depth: 13 mm)
+
+  // Tres lineas diagonales poco profundas en el frente.
+  sketch line_plan on body.front {
+    a = stroke([[-23 mm, 8 mm], [23 mm, 54 mm]], width: 1.6 mm)
+    b = stroke([[-15 mm, 8 mm], [23 mm, 46 mm]], width: 1.6 mm)
+    c = stroke([[-7 mm, 8 mm], [23 mm, 38 mm]], width: 1.6 mm)
+  }
+  lines = cut(line_plan, depth: 0.4 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rail_axis = place(origin: [0, depth, rail_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame card_seat = place(origin: [0, wall + gap / 2, base], z: [0, 0, 1], x: [1, 0, 0])
+  // why: se imprime boca abajo, asi el riel y el bolsillo no necesitan soportes.
+  frame print_bed = place(body.top, at: [0, 0])
+}

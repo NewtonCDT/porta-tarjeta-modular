@@ -1,0 +1,47 @@
+partdown 3
+part "Correa y yoyo" {
+  material "PETG"
+  color "#232528"
+  made by print(walls: 4, infill: 60, layer: 0.16 mm)
+  or made by print(process: "MJF"), material "PA12"
+
+  param fit = 0.25 mm in 0.1..0.5 mm "Holgura del riel"
+  param strap = 16 mm in 10..18 mm "Ancho de la cinta"
+
+  // Zapata con ojal alargado para cinta, cordon o yoyo.
+  sketch plan on xz(-5.9 mm) {
+    shoe = rect(28.2 mm, 19 mm, center: [1.1 mm, 0], corner: 2 mm)
+    tab = polygon([[-13 mm, 6 mm], [15.2 mm, 6 mm], [15.2 mm, 25 mm], [-13 mm, 25 mm]], corner: 5 mm)
+    eye = slot(from: [1.1 mm - strap / 2 + 2.25 mm, 18 mm], to: [1.1 mm + strap / 2 - 2.25 mm, 18 mm], width: 4.5 mm)
+    outline = shoe + tab + rect(28.2 mm, 6 mm, center: [1.1 mm, 7 mm]) - eye
+  }
+  body = extrude(plan, 5.7 mm)
+
+  // Canal en cola de milano, cerrado al final como tope.
+  sketch channel_plan on yz(13.2 mm) {
+    channel = polygon([[-1 mm, -3.8 mm - fit], [0, -4.6 mm - fit], [2 mm, -6.2 mm - fit], [3 mm + fit, -6.2 mm - fit], [3 mm + fit, 6.2 mm + fit], [2 mm, 6.2 mm + fit], [0, 4.6 mm + fit], [-1 mm, 3.8 mm + fit]])
+  }
+  channel = cut(channel_plan, depth: 40 mm)
+
+  // Un corte en U libera una lengueta flexible: es el seguro.
+  // why: la U queda cerrada hacia el borde, si no la zapata se abre al tirar.
+  sketch slit_plan on xz(-6 mm) {
+    upper = rect(18.1 mm, 1 mm, center: [-1.55 mm, 4.2 mm])
+    lower = rect(18.1 mm, 1 mm, center: [-1.55 mm, -4.2 mm])
+    tip = rect(1 mm, 9.4 mm, center: [-10.1 mm, 0])
+  }
+  slits = cut(slit_plan, both: true, depth: 8 mm)
+
+  // Rebaje que deja la lengueta mas flexible que el respaldo.
+  sketch relief_plan on xz(-1 mm) { relief = rect(18.1 mm, 7.6 mm, center: [-1.55 mm, 0]) }
+  relief = cut(relief_plan, both: true, depth: 2 * (2 mm + fit + 0.6 mm))
+
+  // Diente del seguro.
+  sketch tooth_plan on xy(-3.7 mm) {
+    tooth = polygon([[-9.4 mm, 4.1 mm + fit], [-9.4 mm, 3.4 mm + fit], [-8.4 mm, 2.3 mm], [-7.6 mm, 2.3 mm], [-6.6 mm, 3.4 mm + fit], [-6.6 mm, 4.1 mm + fit]])
+  }
+  tooth = extrude(tooth_plan, 7.4 mm)
+
+  frame slide = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(body.start, at: [0, 0])
+}

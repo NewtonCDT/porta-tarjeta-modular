@@ -1,0 +1,26 @@
+partdown 3
+part "Gancho de pared" {
+  material "PETG"
+  color "#232528"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "MJF"), material "PA12"
+
+  param plate_h = 62 mm in 55..90 mm "Alto de la placa"
+  param screw_d = 4.2 mm in 3..5 mm "Tornillo"
+
+  // Placa para dos tornillos o cinta de montaje.
+  sketch plate_plan on xz { outline = rect(30 mm, plate_h, center: [0, plate_h / 2], corner: 3 mm) }
+  plate = extrude(plate_plan, 4 mm)
+
+  // La lengueta recibe el mosqueton, el ojal o el clip.
+  sketch hook_plan on yz(-6 mm) {
+    hook = polygon([[-2 mm, 0], [-13.5 mm, 0], [-17.5 mm, 4 mm], [-17.5 mm, 21 mm], [-16.5 mm, 22.5 mm], [-15 mm, 22.5 mm], [-14 mm, 21 mm], [-14 mm, 8 mm], [-2 mm, 8 mm]])
+  }
+  hook = extrude(hook_plan, 12 mm)
+
+  // Avellanados para que la cabeza quede al ras.
+  screws = hole(plate.front.near([0, -4 mm, plate_h - 8 mm]), at: [[0, plate_h - 8 mm], [0, 32 mm]], d: screw_d, countersink_d: 2 * screw_d)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

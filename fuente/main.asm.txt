@@ -1,0 +1,20 @@
+partdown 3
+assembly "Porta tarjeta modular" {
+  use sleeve = part("funda.part")
+  use card = part("tarjeta.part")
+  use carabiner = part("mosqueton.part")
+  use clip = part("clip.part")
+  use strap = part("correa.part")
+  use hook = part("gancho.part")
+
+  joint card_slide = prismatic(sleeve.card_seat, card.foot, same_way: true, limit: 0..60 mm)
+  joint carabiner_slide = prismatic(sleeve.rail_axis, carabiner.slide, same_way: true, limit: 0..34 mm)
+
+  // Los otros accesorios, al lado.
+  frame clip_place = place(origin: [58 mm, 0, 44.6 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame strap_place = place(origin: [96 mm, 0, 9.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame hook_place = place(origin: [134 mm, 6 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint clip_stand = fixed(clip_place, clip.slide, same_way: true)
+  joint strap_stand = fixed(strap_place, strap.slide, same_way: true)
+  joint hook_stand = fixed(hook_place, hook.foot, same_way: true)
+}
