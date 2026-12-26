@@ -1,0 +1,13 @@
+partdown 3
+part "Tarjeta" {
+  use sleeve = part("funda_mochila.part")
+  material "PVC" (density: 1380 kg/m3)
+  color "#e9ecef"
+  bought
+  designation ""
+  sketch plan on xz {
+    outline = rect(sleeve.card_w, 85.6 mm, center: [0, 85.6 mm / 2], corner: 3.18 mm)
+  }
+  card = extrude(plan, sleeve.card_t, both: true)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

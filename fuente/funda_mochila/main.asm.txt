@@ -1,0 +1,10 @@
+partdown 3
+assembly "Funda para mochila" {
+  use sleeve = part("funda_mochila.part")
+  use bolt = part("pestillo.part")
+  use card = part("tarjeta.part")
+
+  // Sube 9 mm para soltar la segunda capa.
+  joint bolt_slide = prismatic(sleeve.bolt_axis, bolt.slide, same_way: true, limit: 0..9 mm)
+  joint card_slide = prismatic(sleeve.card_seat, card.foot, same_way: true, limit: 0..60 mm)
+}
