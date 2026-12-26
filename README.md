@@ -4,7 +4,7 @@ Funda rígida para una tarjeta de acceso, con accesorios intercambiables que ent
 
 ![Render del modelo](img/modelo.png)
 
-> **Estado: prototipo, aún sin validar en una impresión real.** Los encajes y resistencias son de cálculo.
+> **Estado: impreso y validado por Newton Labs.** Las resistencias son estimaciones de cálculo, no ensayos de carga.
 
 ## Piezas
 
